@@ -1,7 +1,9 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>核物理会议信息</title>
 
   <style>
@@ -50,17 +52,18 @@
       color: white;
       padding: 8px 18px;
       border-radius: 5px;
- }
+    }
 
-    /* 表格整体布局固定，避免被内容撑开 */
+    /* ===== 会议列表样式 ===== */
+
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 15px;
-      table-layout: fixed; /* 固定布局，必须要有 */
+      table-layout: fixed;
     }
 
-    /* 第一列：会议名称（稍宽） */
+    /* 第一列：会议名称 */
     th:nth-child(1),
     td:nth-child(1) {
       width: 38%;
@@ -68,31 +71,30 @@
       word-break: break-word;
     }
 
-    /* 第二列：地点（缩短） */
+    /* 第二列：地点 */
     th:nth-child(2),
     td:nth-child(2) {
       width: 10%;
     }
 
-    /* 第三列：时间（加宽） */
+    /* 第三列：时间 */
     th:nth-child(3),
     td:nth-child(3) {
       width: 26%;
     }
 
-    /* 第四列：状态（缩短） */
+    /* 第四列：状态 */
     th:nth-child(4),
     td:nth-child(4) {
       width: 8%;
     }
 
-    /* 第五列：官网（缩短） */
+    /* 第五列：官网 */
     th:nth-child(5),
     td:nth-child(5) {
       width: 8%;
     }
 
-    /* 其他列禁止换行 */
     th:nth-child(n+2),
     td:nth-child(n+2) {
       white-space: nowrap;
@@ -131,33 +133,91 @@
       font-size: 12px;
     }
 
-    .upcoming { background: #fff3cd; color: #856404; }
-    .ongoing { background: #e8f5e9; color: #2e7d32; }
-    .past { background: #fbe9e7; color: #c62828; }
+    .upcoming {
+      background: #fff3cd;
+      color: #856404;
+    }
 
-    /* ===== 日历样式（修改）===== */
+    .ongoing {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .past {
+      background: #fbe9e7;
+      color: #c62828;
+    }
+
+    /* ===== 日历样式 ===== */
 
     #calendar-controls {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 20px;
+    }
+
+    /* 年份、月份选择器 */
+    .calendar-selectors {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #calendar-year,
+    #calendar-month {
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 700;
+      color: #1f2d3d;
+      background: #f8fbff;
+      border: 1px solid #d5dfe9;
+      border-radius: 6px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    /* 上一月、下一月按钮 */
+    #calendar-controls button {
+      background: #f0f4f8;
+      color: #2c7be5;
+      border: 1px solid #d5dfe9;
+      border-radius: 5px;
+      padding: 8px 16px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    #calendar-controls button:hover {
+      background: #e1ebf7;
     }
 
     #calendar-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 6px;
+    }
+
+    /* 星期标题 */
+    .calendar-weekday {
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #1f2d3d;
+      background: #f0f4f8;
+      padding: 10px 0;
+      border-radius: 5px;
     }
 
     .calendar-day {
       background: #f8fbff;
-      min-height: 110px; /* 固定高度 */
+      min-height: 110px;
       padding: 6px;
       border-radius: 6px;
       font-size: 12px;
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
 
     .calendar-date {
@@ -165,7 +225,7 @@
       margin-bottom: 4px;
     }
 
-    /* 👉 自动换行 */
+    /* 会议内容自动换行 */
     .event {
       background: #2c7be5;
       color: white;
@@ -173,13 +233,32 @@
       padding: 2px 4px;
       margin-top: 2px;
       font-size: 11px;
-
       white-space: normal;
       word-break: break-word;
+      overflow-wrap: anywhere;
     }
-    .event.upcoming { background: #fff3cd; color: #856404; }
-    .event.ongoing  { background: #e8f5e9; color: #2e7d32; }
-    .event.past     { background: #fbe9e7; color: #c62828; }
+
+    .event.upcoming {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .event.ongoing {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .event.past {
+      background: #fbe9e7;
+      color: #c62828;
+    }
+
+    .load-error {
+      color: #c62828;
+      padding: 15px;
+      background: #fbe9e7;
+      border-radius: 5px;
+    }
 
   </style>
 </head>
@@ -191,7 +270,10 @@
 </div>
 
 <div class="container">
-  <h1 style="margin-top:40px; margin-bottom:40px;">核物理会议列表</h1>
+
+  <h1 style="margin-top:40px; margin-bottom:40px;">
+    核物理会议列表
+  </h1>
 
   <div class="top-bar">
     <div></div>
@@ -199,34 +281,151 @@
   </div>
 
   <table id="conferenceTable"></table>
-  <h1 style="margin-top:140px; margin-bottom:80px;">核物理会议日程表</h1>
-  <!-- ===== 日历（修改）===== -->
+
+  <h1 style="margin-top:140px; margin-bottom:80px;">
+    核物理会议日程表
+  </h1>
+
+  <!-- ===== 日历 ===== -->
+
   <div id="calendar" style="margin-top:40px;">
+
     <div id="calendar-controls">
+
       <button onclick="changeMonth(-1)">◀</button>
-      <div id="calendar-title" style="font-size:22px;font-weight:700;"></div>
+
+      <div class="calendar-selectors">
+
+        <select
+          id="calendar-year"
+          onchange="selectMonth()"
+          aria-label="选择年份">
+        </select>
+
+        <select
+          id="calendar-month"
+          onchange="selectMonth()"
+          aria-label="选择月份">
+        </select>
+
+      </div>
+
       <button onclick="changeMonth(1)">▶</button>
+
     </div>
+
     <div id="calendar-grid"></div>
+
   </div>
 
 </div>
 
 <script>
+
+/* ===== 全局变量 ===== */
+
 let conferenceData = [];
-let currentMonthOffset = 0;
 
-function getStatus(start, end) {
-  const now = new Date();
-  const s = new Date(start);
-  const e = new Date(end);
+let calendarYear = new Date().getFullYear();
+let calendarMonth = new Date().getMonth();
 
-  if (now < s) return '<span class="tag upcoming">未开始</span>';
-  if (now <= e) return '<span class="tag ongoing">进行中</span>';
-  return '<span class="tag past">已结束</span>';
+
+/* ===== 统一日期解析 ===== */
+
+/*
+   支持以下日期格式：
+   2027-01-01
+   2027-1-1
+   2027/01/01
+   2027/1/1
+
+   统一使用本地日期，避免 UTC 时区偏移。
+*/
+
+function parseDate(value) {
+
+  if (typeof value !== "string") {
+    return new Date(NaN);
+  }
+
+  const match = value.trim().match(
+    /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/
+  );
+
+  if (!match) {
+    return new Date(NaN);
+  }
+
+  const y = Number(match[1]);
+  const m = Number(match[2]);
+  const d = Number(match[3]);
+
+  const date = new Date(y, m - 1, d);
+
+  // 检查日期是否合法
+  if (
+    date.getFullYear() !== y ||
+    date.getMonth() !== m - 1 ||
+    date.getDate() !== d
+  ) {
+    return new Date(NaN);
+  }
+
+  return date;
 }
 
+
+/* ===== 判断会议状态 ===== */
+
+function getStatusClass(start, end) {
+
+  const now = new Date();
+
+  // 只比较日期，不比较具体时刻
+  now.setHours(0, 0, 0, 0);
+
+  const s = parseDate(start);
+  const e = parseDate(end);
+
+  if (
+    !Number.isFinite(s.getTime()) ||
+    !Number.isFinite(e.getTime()) ||
+    e < s
+  ) {
+    return "unknown";
+  }
+
+  if (now < s) {
+    return "upcoming";
+  }
+
+  if (now <= e) {
+    return "ongoing";
+  }
+
+  return "past";
+}
+
+
+function getStatus(start, end) {
+
+  const status = getStatusClass(start, end);
+
+  const labels = {
+    upcoming: "未开始",
+    ongoing: "进行中",
+    past: "已结束",
+    unknown: "待确认"
+  };
+
+  return `<span class="tag ${status}">${labels[status]}</span>`;
+}
+
+
+/* ===== 绘制会议列表 ===== */
+
 function renderTable(data) {
+
   const table = document.getElementById("conferenceTable");
 
   table.innerHTML = `
@@ -245,134 +444,449 @@ function renderTable(data) {
     </thead>
   `;
 
+  const tbody = document.createElement("tbody");
+
   let prevYear = null;
 
-  data.forEach((c, index) => {
+  data.forEach(c => {
+
     const row = document.createElement("tr");
 
-    const currentYear = new Date(c.start_date).getFullYear();
+    const currentYear = parseDate(c.start_date).getFullYear();
 
-    if (prevYear !== null && currentYear !== prevYear) {
+    // 不同年份之间增加分隔线
+    if (
+      Number.isFinite(currentYear) &&
+      prevYear !== null &&
+      currentYear !== prevYear
+    ) {
       row.style.borderTop = "3px solid #2c3e50";
     }
 
-    row.innerHTML = `
-      <td><strong>${c.title}</strong></td>
-      <td>${c.location}</td>
-      <td>${c.start_date} — ${c.end_date}</td>
-      <td>${getStatus(c.start_date, c.end_date)}</td>
-      <td>
-        ${c.link === "暂无"
-          ? "暂无"
-          : `<a href="${c.link}" target="_blank">Visit</a>`}
-      </td>
-    `;
+    // 会议名称
+    const titleCell = document.createElement("td");
+    const strong = document.createElement("strong");
+    strong.textContent = c.title;
+    titleCell.appendChild(strong);
+    row.appendChild(titleCell);
 
-    table.appendChild(row);
-    prevYear = currentYear;
+    // 会议地点
+    const locationCell = document.createElement("td");
+    locationCell.textContent = c.location;
+    locationCell.title = c.location || "";
+    row.appendChild(locationCell);
+
+    // 会议时间
+    const dateCell = document.createElement("td");
+    dateCell.textContent = `${c.start_date} — ${c.end_date}`;
+    dateCell.title = dateCell.textContent;
+    row.appendChild(dateCell);
+
+    // 会议状态
+    const statusCell = document.createElement("td");
+    statusCell.innerHTML = getStatus(c.start_date, c.end_date);
+    row.appendChild(statusCell);
+
+    // 会议官网
+    const linkCell = document.createElement("td");
+
+    if (c.link && /^https?:\/\//i.test(c.link.trim())) {
+
+      const link = document.createElement("a");
+
+      link.href = c.link.trim();
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Visit";
+
+      linkCell.appendChild(link);
+
+    } else {
+
+      linkCell.textContent = "暂无";
+
+    }
+
+    row.appendChild(linkCell);
+
+    tbody.appendChild(row);
+
+    if (Number.isFinite(currentYear)) {
+      prevYear = currentYear;
+    }
+
   });
+
+  table.appendChild(tbody);
 }
 
+
+/* ===== 按会议时间排序 ===== */
+
 function sortByDate(asc) {
+
   conferenceData.sort((a, b) => {
+
+    const dateA = parseDate(a.start_date).getTime();
+    const dateB = parseDate(b.start_date).getTime();
+
+    // 无效日期统一放在列表末尾
+    if (!Number.isFinite(dateA) && !Number.isFinite(dateB)) {
+      return 0;
+    }
+
+    if (!Number.isFinite(dateA)) {
+      return 1;
+    }
+
+    if (!Number.isFinite(dateB)) {
+      return -1;
+    }
+
     return asc
-      ? new Date(a.start_date) - new Date(b.start_date)
-      : new Date(b.start_date) - new Date(a.start_date);
+      ? dateA - dateB
+      : dateB - dateA;
+
   });
+
   renderTable(conferenceData);
 }
 
-/* ===== 日历逻辑（修改）===== */
 
-function changeMonth(offset) {
-  currentMonthOffset += offset;
+/* ===== 初始化日历 ===== */
+
+function initCalendar(data) {
+
+  const yearSelect = document.getElementById("calendar-year");
+  const monthSelect = document.getElementById("calendar-month");
+
+  const currentYear = new Date().getFullYear();
+
+  // 自动读取所有会议的开始年份和结束年份
+  const years = data.flatMap(c => [
+
+    parseDate(c.start_date).getFullYear(),
+    parseDate(c.end_date).getFullYear()
+
+  ]).filter(Number.isFinite);
+
+  // 年份范围至少包括当前年份的前一年和后一年
+  const minYear = Math.min(currentYear - 1, ...years);
+  const maxYear = Math.max(currentYear + 1, ...years);
+
+  yearSelect.innerHTML = "";
+  monthSelect.innerHTML = "";
+
+  // 生成年份选择菜单
+  for (let y = minYear; y <= maxYear; y++) {
+    yearSelect.add(
+      new Option(`${y} 年`, y)
+    );
+  }
+
+  // 生成月份选择菜单
+  for (let m = 0; m < 12; m++) {
+    monthSelect.add(
+      new Option(`${m + 1} 月`, m)
+    );
+  }
+
+  yearSelect.value = calendarYear;
+  monthSelect.value = calendarMonth;
+
+  renderCalendar(data);
+}
+
+
+/* ===== 手动选择年份和月份 ===== */
+
+function selectMonth() {
+
+  calendarYear = Number(
+    document.getElementById("calendar-year").value
+  );
+
+  calendarMonth = Number(
+    document.getElementById("calendar-month").value
+  );
+
   renderCalendar(conferenceData);
 }
 
+
+/* ===== 切换上一月或下一月 ===== */
+
+function changeMonth(offset) {
+
+  const date = new Date(
+    calendarYear,
+    calendarMonth + offset,
+    1
+  );
+
+  calendarYear = date.getFullYear();
+  calendarMonth = date.getMonth();
+
+  renderCalendar(conferenceData);
+}
+
+
+/* ===== 绘制日历 ===== */
+
 function renderCalendar(data) {
-  const titleEl = document.getElementById("calendar-title");
+
   const grid = document.getElementById("calendar-grid");
+
+  const yearSelect = document.getElementById("calendar-year");
+  const monthSelect = document.getElementById("calendar-month");
 
   grid.innerHTML = "";
 
-  const now = new Date();
-  const date = new Date(now.getFullYear(), now.getMonth() + currentMonthOffset, 1);
+  const year = calendarYear;
+  const month = calendarMonth;
 
-  const year = date.getFullYear();
-  const month = date.getMonth();
 
-  titleEl.innerText = `${year} 年 ${month + 1} 月`;
+  /* 自动补充新的年份 */
+
+  const yearExists = Array.from(yearSelect.options).some(
+    option => Number(option.value) === year
+  );
+
+  if (!yearExists) {
+
+    const option = new Option(`${year} 年`, year);
+
+    const nextOption = Array.from(yearSelect.options).find(
+      item => Number(item.value) > year
+    );
+
+    if (nextOption) {
+      yearSelect.add(option, nextOption);
+    } else {
+      yearSelect.add(option);
+    }
+
+  }
+
+  yearSelect.value = year;
+  monthSelect.value = month;
+
+
+  /* 获取当月的基本信息 */
 
   const firstDay = new Date(year, month, 1);
+
   const startDay = firstDay.getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-  const eventMap = {};
+  const daysInMonth = new Date(
+    year,
+    month + 1,
+    0
+  ).getDate();
 
-  data.forEach(c => {
-    let start = new Date(c.start_date);
-    let end = new Date(c.end_date);
+  const lastDay = new Date(
+    year,
+    month,
+    daysInMonth
+  );
 
-    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-      const key =
-        d.getFullYear() + "-" +
-        String(d.getMonth() + 1).padStart(2, "0") + "-" +
-        String(d.getDate()).padStart(2, "0");
-      if (!eventMap[key]) eventMap[key] = [];
-      const now = new Date();
-      const s = new Date(c.start_date);
-      const e = new Date(c.end_date);
 
-      let status = "";
-      if (now < s) status = "upcoming";
-      else if (now <= e) status = "ongoing";
-      else status = "past";
-      eventMap[key].push({
-        title: c.title,
-        location: c.location,
-        status: status
-      });
-    }
+  /* ===== 星期标题 ===== */
+
+  const weekdays = [
+    "星期日",
+    "星期一",
+    "星期二",
+    "星期三",
+    "星期四",
+    "星期五",
+    "星期六"
+  ];
+
+  weekdays.forEach(day => {
+
+    const cell = document.createElement("div");
+
+    cell.className = "calendar-weekday";
+    cell.textContent = day;
+
+    grid.appendChild(cell);
+
   });
+
+
+  /* ===== 筛选当前月份相关的会议 ===== */
+
+  const monthEvents = data.map(c => ({
+
+    title: c.title,
+    location: c.location,
+
+    start: parseDate(c.start_date),
+    end: parseDate(c.end_date),
+
+    status: getStatusClass(
+      c.start_date,
+      c.end_date
+    )
+
+  })).filter(c => (
+
+    Number.isFinite(c.start.getTime()) &&
+    Number.isFinite(c.end.getTime()) &&
+    c.start <= c.end &&
+    c.start <= lastDay &&
+    c.end >= firstDay
+
+  ));
+
+
+  /* ===== 月初空白格 ===== */
 
   for (let i = 0; i < startDay; i++) {
+
     const cell = document.createElement("div");
+
     cell.className = "calendar-day";
+
     grid.appendChild(cell);
+
   }
+
+
+  /* ===== 绘制当月每一天 ===== */
 
   for (let d = 1; d <= daysInMonth; d++) {
+
     const cell = document.createElement("div");
+
     cell.className = "calendar-day";
 
-    const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const currentDate = new Date(year, month, d);
 
-    cell.innerHTML = `<div class="calendar-date">${d}</div>`;
+    // 显示日期
+    const dateLabel = document.createElement("div");
 
-    if (eventMap[dateStr]) {
-      eventMap[dateStr].forEach(eData => {
-        const e = document.createElement("div");
-        e.className = `event ${eData.status}`;
+    dateLabel.className = "calendar-date";
+    dateLabel.textContent = d;
 
-        // 👉 名称 + 地点
-        e.innerText = `${eData.title} (${eData.location})`;
+    cell.appendChild(dateLabel);
 
-        cell.appendChild(e);
-      });
-    }
+
+    /* 判断会议是否覆盖当前日期 */
+
+    monthEvents.forEach(c => {
+
+      if (
+        currentDate >= c.start &&
+        currentDate <= c.end
+      ) {
+
+        const event = document.createElement("div");
+
+        event.className = `event ${c.status}`;
+
+        // 显示会议名称及地点
+        event.textContent = `${c.title} (${c.location})`;
+
+        cell.appendChild(event);
+
+      }
+
+    });
 
     grid.appendChild(cell);
+
   }
+
+
+  /* ===== 月末补齐空白格 ===== */
+
+  const totalCells = startDay + daysInMonth;
+
+  const remainingCells = (7 - totalCells % 7) % 7;
+
+  for (let i = 0; i < remainingCells; i++) {
+
+    const cell = document.createElement("div");
+
+    cell.className = "calendar-day";
+
+    grid.appendChild(cell);
+
+  }
+
 }
 
-fetch("conferences.json")
-  .then(res => res.json())
+
+/* ===== 读取会议数据 ===== */
+
+fetch("conferences.json", {
+  cache: "no-cache"
+})
+
+  .then(res => {
+
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+
+    return res.json();
+
+  })
+
   .then(data => {
+
+    if (!Array.isArray(data)) {
+      throw new Error("conferences.json 必须是数组格式");
+    }
+
     conferenceData = data;
 
+    // 默认按照会议开始时间倒序排列
     sortByDate(false);
-    renderCalendar(data);
+
+    // 初始化年份、月份选项及日历
+    initCalendar(conferenceData);
+
+    // 检查是否存在无效会议日期
+    conferenceData.forEach(c => {
+
+      if (
+        getStatusClass(c.start_date, c.end_date) === "unknown"
+      ) {
+
+        console.warn(
+          "会议日期不合法，请检查 conferences.json：",
+          c
+        );
+
+      }
+
+    });
+
+  })
+
+  .catch(error => {
+
+    console.error("会议数据加载失败：", error);
+
+    const table = document.getElementById("conferenceTable");
+
+    table.innerHTML = `
+      <tbody>
+        <tr>
+          <td colspan="5" class="load-error">
+            会议数据加载失败，请检查 conferences.json 文件。
+          </td>
+        </tr>
+      </tbody>
+    `;
+
+    initCalendar([]);
+
   });
+
 </script>
 
 </body>
